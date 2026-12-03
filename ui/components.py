@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Các component hiển thị của SmartChoice AI.
-Lưu ý quan trọng: HTML truyền vào st.markdown phải KHÔNG có thụt đầu dòng,
-nếu không Markdown sẽ hiểu là code block và in ra mã HTML thô.
+Các component hiển thị của SmartChoice AI theo chuẩn UI/UX Pro Max:
+- Dùng Lucide SVG inline thay cho emoji để sắc nét trên mọi hệ điều hành.
+- Nén HTML thành một dòng trước khi đưa vào st.markdown để không bị biến thành code block.
 """
 
 import html
@@ -14,13 +14,48 @@ import streamlit as st
 from agents.finder import build_product_links
 
 
+# ----------------- Lucide SVG Icons (2px stroke, sắc nét) -----------------
+SVG_BAG = (
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>'
+    '<path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+)
+SVG_SPARKLES = (
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg>'
+)
+SVG_CHECK = (
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M20 6 9 17l-5-5"/></svg>'
+)
+SVG_STAR = (
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none">'
+    '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+)
+SVG_TROPHY = (
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>'
+    '<path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>'
+    '<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>'
+    '<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
+)
+SVG_EXT = (
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>'
+)
+
+
 # ----------------- Tiện ích -----------------
 def _esc(val: Any) -> str:
     return html.escape(str(val if val is not None else ""))
 
 
 def render_html(markup: str) -> None:
-    """Render HTML an toàn: xoá thụt đầu dòng & dòng trống để Markdown không biến thành code block."""
     compact = "".join(line.strip() for line in markup.splitlines() if line.strip())
     st.markdown(compact, unsafe_allow_html=True)
 
@@ -52,13 +87,13 @@ def _links_html(name: str, links: Optional[Dict[str, str]] = None, compact: bool
     if compact:
         return (
             '<div class="pc-links two">'
-            f'<a class="primary" href="{_esc(links["shopee"])}" target="_blank" rel="noopener">Shopee ↗</a>'
-            f'<a href="{_esc(links["google_shopping"])}" target="_blank" rel="noopener">So giá Google ↗</a>'
+            f'<a class="primary" href="{_esc(links["shopee"])}" target="_blank" rel="noopener">Shopee {SVG_EXT}</a>'
+            f'<a href="{_esc(links["google_shopping"])}" target="_blank" rel="noopener">Google {SVG_EXT}</a>'
             "</div>"
         )
     return (
         '<div class="pc-links">'
-        f'<a class="primary" href="{_esc(links["shopee"])}" target="_blank" rel="noopener">Shopee</a>'
+        f'<a class="primary" href="{_esc(links["shopee"])}" target="_blank" rel="noopener">Shopee {SVG_EXT}</a>'
         f'<a href="{_esc(links["lazada"])}" target="_blank" rel="noopener">Lazada</a>'
         f'<a href="{_esc(links["tiki"])}" target="_blank" rel="noopener">Tiki</a>'
         f'<a href="{_esc(links["google_shopping"])}" target="_blank" rel="noopener">Google</a>'
@@ -66,29 +101,23 @@ def _links_html(name: str, links: Optional[Dict[str, str]] = None, compact: bool
     )
 
 
-# ----------------- Header & khung -----------------
-def header() -> None:
-    render_html("""
-    <div class="sc-header">
-      <div class="sc-logo">🛍️</div>
-      <div>
-        <p class="sc-title">SmartChoice AI</p>
-        <p class="sc-desc">Trợ lý mua sắm: tìm đúng sản phẩm theo ngân sách, mua nhanh và so sánh rõ ràng.</p>
-      </div>
-    </div>
-    """)
-
-
-def empty_state(icon: str, title: str, subtitle: str) -> None:
+# ----------------- Hero & Trust Strip -----------------
+def hero(kicker: str, title: str, subtitle: str) -> None:
     render_html(f"""
-    <div class="sc-empty">
-      <div class="sc-empty-icon">{icon}</div>
-      <div>
-        <p class="sc-empty-title">{_esc(title)}</p>
-        <p class="sc-empty-sub">{_esc(subtitle)}</p>
-      </div>
+    <div class="hero-wrap">
+      <div class="hero-kicker">{SVG_SPARKLES}<span>{_esc(kicker)}</span></div>
+      <h1 class="hero-title">{_esc(title)}</h1>
+      <p class="hero-sub">{_esc(subtitle)}</p>
     </div>
     """)
+
+
+def trust_strip(items: List[str]) -> None:
+    html_items = "".join(
+        f'<span class="trust-item">{SVG_CHECK}<span>{_esc(it)}</span></span>'
+        for it in items
+    )
+    render_html(f'<div class="trust-strip">{html_items}</div>')
 
 
 def hint(text: str) -> None:
@@ -109,7 +138,7 @@ def section(title: str, count_label: str = "") -> None:
 def product_card(p: Dict[str, Any], is_best: bool = False) -> None:
     name = str(p.get("name", "")).strip()
     brand = str(p.get("brand", "")).strip()
-    badge = '<span class="pc-badge">★ Đề xuất số 1</span>' if is_best else ""
+    badge = f'<span class="pc-badge">{SVG_STAR}<span>Đề xuất số 1</span></span>' if is_best else ""
 
     specs = p.get("specifications") or {}
     spec_items = ""
@@ -162,7 +191,6 @@ def compare_chips(products: List[Dict[str, Any]]) -> None:
 
 
 def spec_table(products: List[Dict[str, Any]]) -> None:
-    """Bảng đối chiếu dạng dọc: mỗi hàng là 1 tiêu chí, mỗi cột là 1 sản phẩm (dễ đọc hơn bảng ngang)."""
     keys: List[str] = []
     for p in products:
         specs = p.get("specifications") or {}
@@ -199,9 +227,9 @@ def spec_table(products: List[Dict[str, Any]]) -> None:
 def winner_banner(name: str, reason: str) -> None:
     render_html(f"""
     <div class="win">
-      <div class="win-icon">🏆</div>
+      <div class="win-icon">{SVG_TROPHY}</div>
       <div>
-        <div class="win-label">Nên mua nhất</div>
+        <div class="win-label">Lựa chọn đáng mua nhất</div>
         <p class="win-name">{_esc(name)}</p>
         <p class="win-reason">{_esc(reason)}</p>
       </div>
@@ -265,22 +293,17 @@ def sidebar_status(ok: bool, text: str) -> None:
 
 
 def sidebar_brand() -> None:
-    render_html("""
-    <div class="sb-brand">🛍️ SmartChoice AI</div>
+    render_html(f"""
+    <div class="sb-brand"><span class="sb-logo">{SVG_BAG}</span><span>SmartChoice AI</span></div>
     <div class="sb-sub">Trợ lý tư vấn & so sánh mua sắm</div>
     """)
-
-
-def sidebar_label(text: str) -> None:
-    render_html(f'<div class="sb-label">{_esc(text)}</div>')
 
 
 def sidebar_steps() -> None:
     render_html("""
     <ol class="sb-steps">
-      <li>Mô tả nhu cầu và ngân sách ở ô chat.</li>
-      <li>Xem gợi ý, bấm link để mua hoặc so giá.</li>
-      <li>Chọn 2–4 mẫu và bấm <b>So sánh</b> để xem điểm & mẫu nên mua.</li>
+      <li>Nhập nhu cầu và ngân sách của bạn.</li>
+      <li>Xem gợi ý kèm link mua Shopee, Lazada, Tiki.</li>
+      <li>Chọn 2–4 mẫu để AI chấm điểm và chỉ ra mẫu nên mua.</li>
     </ol>
     """)
-

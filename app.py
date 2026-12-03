@@ -1,9 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 SmartChoice AI – Trợ lý mua sắm Multi-Agent (Gemini).
-Luồng UX:
-  1. Tìm sản phẩm: chat mô tả nhu cầu -> nhận thẻ sản phẩm (kèm link mua) ngay trong hội thoại.
-  2. Chọn 2–4 mẫu -> So sánh: tự động chấm điểm, chỉ ra mẫu nên mua, bảng thông số dọc, hỏi đáp thêm.
+Giao diện tối giản kiểu Perplexity / Apple Store: sạch, thoáng, không lặp khối, dễ đọc.
 """
 
 import os
@@ -27,20 +25,20 @@ st.set_page_config(
 )
 inject_styles()
 
-PAGE_FIND = "🔍  Tìm sản phẩm"
-PAGE_COMPARE = "⚖️  So sánh"
+PAGE_FIND = "Tìm sản phẩm"
+PAGE_COMPARE = "So sánh"
 AUTO_COMPARE_PROMPT = "So sánh đối đầu toàn diện các sản phẩm này, chỉ ra điểm hơn kém và chấm điểm thang 100."
 
 SUGGESTIONS = [
-    ("💻 Laptop code & game nhẹ ~18 triệu", "Tôi có 18 triệu, tư vấn laptop học lập trình và chơi game nhẹ."),
-    ("📱 Điện thoại chụp ảnh đẹp ~20 triệu", "Tầm 20 triệu nên mua điện thoại nào chụp ảnh đẹp và giữ giá?"),
-    ("🎧 Tai nghe chống ồn dưới 3 triệu", "Tìm tai nghe không dây chống ồn tốt giá dưới 3 triệu."),
-    ("🖱️ Chuột công thái học dưới 1 triệu", "Tìm chuột công thái học không dây cho văn phòng giá dưới 1 triệu."),
+    ("Laptop code & game nhẹ ~18 triệu", "Tôi có 18 triệu, tư vấn laptop học lập trình và chơi game nhẹ."),
+    ("Điện thoại chụp ảnh đẹp ~20 triệu", "Tầm 20 triệu nên mua điện thoại nào chụp ảnh đẹp và giữ giá?"),
+    ("Tai nghe chống ồn dưới 3 triệu", "Tìm tai nghe không dây chống ồn tốt giá dưới 3 triệu."),
+    ("Chuột công thái học dưới 1 triệu", "Tìm chuột công thái học không dây cho văn phòng giá dưới 1 triệu."),
 ]
 QUICK_QUESTIONS = [
-    ("⚡ Máy nào mạnh nhất?", "Trong các sản phẩm này, mẫu nào có hiệu năng mạnh nhất? Giải thích ngắn gọn."),
-    ("🔋 Pin & độ bền", "So sánh thời lượng pin và độ bền của các sản phẩm này."),
-    ("💰 Đáng tiền nhất?", "Xét tỷ lệ hiệu năng trên giá (P/P), mẫu nào đáng mua nhất?"),
+    ("Máy nào mạnh nhất?", "Trong các sản phẩm này, mẫu nào có hiệu năng mạnh nhất? Giải thích ngắn gọn."),
+    ("So sánh pin & độ bền", "So sánh thời lượng pin và độ bền của các sản phẩm này."),
+    ("Đáng tiền nhất (P/P)?", "Xét tỷ lệ hiệu năng trên giá (P/P), mẫu nào đáng mua nhất?"),
 ]
 
 
@@ -48,13 +46,13 @@ QUICK_QUESTIONS = [
 DEFAULT_STATE = {
     "nav": PAGE_FIND,
     "page": PAGE_FIND,
-    "finder_msgs": [],          # [{role, content, products?, best_name?}]
+    "finder_msgs": [],
     "pending_find": None,
     "compare_products": [],
     "compare_intent": "",
     "compare_result": None,
     "compare_summary": "",
-    "compare_msgs": [],         # hỏi đáp thêm của người dùng
+    "compare_msgs": [],
     "pending_compare": None,
     "pending_compare_fetch": None,
 }
@@ -70,7 +68,6 @@ def go_to(page: str) -> None:
 
 
 def on_nav_change() -> None:
-    # segmented_control cho phép bỏ chọn -> giữ nguyên trang hiện tại
     if st.session_state.nav is None:
         st.session_state.nav = st.session_state.page
     else:
@@ -126,25 +123,28 @@ def new_conversation() -> None:
 with st.sidebar:
     ui.sidebar_brand()
 
-    api_key = os.getenv("GEMINI_API_KEY", "")
-    if not api_key:
+    env_api_key = os.getenv("GEMINI_API_KEY", "")
+    if not env_api_key:
         try:
-            api_key = st.secrets.get("GEMINI_API_KEY", "")
+            env_api_key = st.secrets.get("GEMINI_API_KEY", "")
         except Exception:
-            api_key = ""
+            env_api_key = ""
 
-    if api_key:
-        ui.sidebar_status(True, "Gemini đã kết nối")
-    else:
-        ui.sidebar_status(False, "Chưa có API key")
+    typed_key = ""
+    if not env_api_key:
         typed_key = st.text_input(
             "Gemini API Key",
             type="password",
             placeholder="Dán API key vào đây",
             help="Lấy miễn phí tại https://aistudio.google.com/app/apikey",
-        )
-        if typed_key:
-            api_key = typed_key.strip()
+            key="sidebar_api_key",
+        ).strip()
+
+    api_key = env_api_key or typed_key
+    if api_key:
+        ui.sidebar_status(True, "Gemini đã kết nối")
+    else:
+        ui.sidebar_status(False, "Chưa có API key")
 
     model = st.selectbox(
         "Mô hình AI",
@@ -153,12 +153,11 @@ with st.sidebar:
     )
     st.button("＋ Cuộc trò chuyện mới", on_click=new_conversation, use_container_width=True)
 
-    ui.sidebar_label("Cách dùng")
-    ui.sidebar_steps()
+    with st.expander("Hướng dẫn nhanh", expanded=False):
+        ui.sidebar_steps()
 
 
-# ============================== HEADER + NAV ==============================
-ui.header()
+# ============================== TOP NAV ==============================
 st.segmented_control(
     "Điều hướng",
     options=[PAGE_FIND, PAGE_COMPARE],
@@ -166,28 +165,51 @@ st.segmented_control(
     on_change=on_nav_change,
     label_visibility="collapsed",
 )
-st.write("")
 
 
 # ============================== TRANG 1: TÌM SẢN PHẨM ==============================
 def page_find() -> None:
-    prompt = st.chat_input("Bạn muốn mua gì? Ví dụ: laptop mỏng nhẹ pin trâu dưới 20 triệu...")
-    query = st.session_state.pending_find or (prompt.strip() if prompt and prompt.strip() else None)
-    st.session_state.pending_find = None
     msgs = st.session_state.finder_msgs
+    query = st.session_state.pending_find
+    st.session_state.pending_find = None
 
-    # ---- Màn hình chào ----
+    # ---- Màn hình chính khi chưa có hội thoại: Hero + Search Bar ngay giữa ----
     if not msgs and not query:
-        ui.empty_state(
-            "🛒",
-            "Hôm nay bạn muốn mua gì?",
-            "Mô tả nhu cầu, ngân sách và mục đích sử dụng. AI sẽ chọn ra những mẫu đáng mua nhất kèm link Shopee, Lazada, Tiki.",
+        ui.hero(
+            "SmartChoice AI",
+            "Tìm đúng sản phẩm, chọn mua nhanh hơn.",
+            "Mô tả nhu cầu và ngân sách của bạn — AI sẽ lọc ra những mẫu đáng mua nhất kèm link Shopee, Lazada, Tiki.",
         )
-        ui.hint("Thử nhanh một gợi ý:")
+
+        with st.form("hero_search", clear_on_submit=True, border=False):
+            c1, c2 = st.columns([4.2, 1], vertical_alignment="bottom")
+            typed = c1.text_input(
+                "Tìm sản phẩm",
+                placeholder="Ví dụ: Laptop mỏng nhẹ pin trâu dưới 20 triệu...",
+                label_visibility="collapsed",
+            )
+            submitted = c2.form_submit_button("Tìm kiếm →", type="primary", use_container_width=True)
+
+        if submitted and typed and typed.strip():
+            st.session_state.pending_find = typed.strip()
+            st.rerun()
+
+        ui.trust_strip([
+            "Gợi ý sản phẩm thực tế theo ngân sách",
+            "Gắn sẵn link Shopee, Lazada, Tiki",
+            "Chấm điểm đối đầu thang 100",
+        ])
+
+        ui.hint("Hoặc chọn nhanh nhu cầu phổ biến:")
         cols = st.columns(2, gap="small")
         for i, (label, q) in enumerate(SUGGESTIONS):
             cols[i % 2].button(label, on_click=ask_finder, args=(q,), use_container_width=True, key=f"sg_{i}")
         return
+
+    # Khi đã vào hội thoại mới hiện thanh chat cố định ở đáy
+    prompt = st.chat_input("Hỏi thêm hoặc tìm sản phẩm khác...")
+    if not query and prompt and prompt.strip():
+        query = prompt.strip()
 
     # ---- Lịch sử hội thoại ----
     last_prod_idx = max((i for i, m in enumerate(msgs) if m.get("products")), default=-1)
@@ -232,8 +254,8 @@ def page_find() -> None:
         prods = last["products"]
         if len(prods) >= 2:
             with st.container(border=True):
-                st.markdown("**⚖️ So sánh chi tiết**  \nChọn 2–4 mẫu bạn đang phân vân để AI chấm điểm và chỉ ra mẫu nên mua.")
-                c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+                st.markdown("**⚖️ So sánh chi tiết** — Chọn 2–4 mẫu bạn đang phân vân để AI chấm điểm và chỉ ra mẫu nên mua.")
+                c1, c2 = st.columns([3.2, 1], vertical_alignment="bottom")
                 with c1:
                     st.multiselect(
                         "Mẫu cần so sánh",
@@ -292,26 +314,26 @@ def run_compare_query(query: str) -> None:
 def page_compare() -> None:
     products = st.session_state.compare_products
 
-    # ---- Chưa có sản phẩm: so sánh trực tiếp theo tên ----
     if not products:
-        prompt = st.chat_input("Nhập 2–3 sản phẩm, ví dụ: iPhone 16 vs Galaxy S25")
-        ui.empty_state(
-            "⚖️",
+        ui.hero(
             "So sánh đối đầu",
-            "Nhập tên 2–3 sản phẩm bất kỳ, hoặc tìm ở tab Tìm sản phẩm rồi chọn mẫu để so sánh.",
+            "Đặt 2–3 sản phẩm lên bàn cân.",
+            "Nhập tên các sản phẩm muốn so sánh để AI đối chiếu thông số, chấm điểm thang 100 và chỉ ra mẫu đáng mua nhất.",
         )
         with st.form("direct_compare", clear_on_submit=True, border=False):
-            c1, c2 = st.columns([4, 1], vertical_alignment="bottom")
+            c1, c2 = st.columns([4.2, 1], vertical_alignment="bottom")
             typed = c1.text_input(
                 "Sản phẩm cần so sánh",
-                placeholder="Ví dụ: MacBook Air M3 và Dell XPS 13",
+                placeholder="Ví dụ: MacBook Air M3 và Dell XPS 13...",
                 label_visibility="collapsed",
             )
-            submitted = c2.form_submit_button("So sánh", type="primary", use_container_width=True)
+            submitted = c2.form_submit_button("So sánh →", type="primary", use_container_width=True)
+
+        ui.hint("Hoặc chọn nhanh:")
         c1, c2 = st.columns(2, gap="small")
         c1.button("← Tìm sản phẩm trước", on_click=go_to, args=(PAGE_FIND,), use_container_width=True)
         c2.button(
-            "Thử: iPhone 16 vs Galaxy S25",
+            "Thử: iPhone 16 vs Samsung Galaxy S25",
             on_click=lambda: st.session_state.update(pending_compare_fetch="iPhone 16 và Samsung Galaxy S25"),
             use_container_width=True,
         )
@@ -319,7 +341,6 @@ def page_compare() -> None:
         query = (
             st.session_state.pending_compare_fetch
             or (typed.strip() if submitted and typed and typed.strip() else None)
-            or (prompt.strip() if prompt and prompt.strip() else None)
         )
         st.session_state.pending_compare_fetch = None
         if query:
@@ -340,14 +361,12 @@ def page_compare() -> None:
 
     prompt = st.chat_input("Hỏi thêm về các mẫu đang so sánh...")
 
-    # ---- Thanh sản phẩm đang so sánh ----
     c1, c2 = st.columns([5, 1], vertical_alignment="center")
     with c1:
         ui.compare_chips(products)
     with c2:
         st.button("Đổi mẫu", on_click=reset_compare, use_container_width=True)
 
-    # ---- Xử lý truy vấn (tự động lần đầu / nút nhanh / chat) ----
     query = st.session_state.pending_compare or (prompt.strip() if prompt and prompt.strip() else None)
     st.session_state.pending_compare = None
     if query:
@@ -372,7 +391,6 @@ def page_compare() -> None:
     ui.section("Bảng thông số", f"{len(products)} sản phẩm")
     ui.spec_table(products)
 
-    # ---- Hỏi đáp thêm ----
     ui.section("Hỏi thêm về các mẫu này")
     cols = st.columns(len(QUICK_QUESTIONS), gap="small")
     for i, (label, q) in enumerate(QUICK_QUESTIONS):
