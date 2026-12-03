@@ -36,95 +36,91 @@ st.markdown("""
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* Nền chính với ánh sáng ambient nhẹ */
+    /* Nền sáng sạch sẽ, không gradient */
     .stApp {
-        background: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
-                    radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.10) 0%, transparent 40%),
-                    #0B0F19;
+        background-color: #F8FAFC;
     }
 
-    /* Sidebar tinh gọn */
+    /* Sidebar trắng tinh gọn */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #101626 0%, #0B0F19 100%);
-        border-right: 1px solid rgba(148, 163, 184, 0.12);
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
     }
 
-    /* Hero Header */
+    /* Hero Header phẳng, hiện đại */
     .hero-box {
         padding: 1.4rem 1.6rem;
-        border-radius: 18px;
-        background: linear-gradient(135deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.85));
-        border: 1px solid rgba(129, 140, 248, 0.22);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
+        border-radius: 16px;
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         margin-bottom: 1.2rem;
     }
     .hero-badge {
         display: inline-block;
         padding: 0.28rem 0.75rem;
         border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 600;
+        font-size: 0.76rem;
+        font-weight: 700;
         letter-spacing: 0.03em;
-        color: #A5B4FC;
-        background: rgba(99, 102, 241, 0.16);
-        border: 1px solid rgba(129, 140, 248, 0.35);
+        color: #1D4ED8;
+        background-color: #EFF6FF;
+        border: 1px solid #BFDBFE;
         margin-bottom: 0.65rem;
     }
     .main-title {
-        font-size: 2.2rem;
+        font-size: 2.1rem;
         font-weight: 800;
         letter-spacing: -0.02em;
-        background: linear-gradient(90deg, #F8FAFC 0%, #A5B4FC 50%, #38BDF8 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #0F172A;
         margin-bottom: 0.3rem;
         line-height: 1.2;
     }
     .sub-title {
         font-size: 0.98rem;
-        color: #94A3B8;
+        color: #475569;
         margin: 0;
     }
 
-    /* Radio Tab Switcher dạng Pill hiện đại */
+    /* Radio Tab Switcher dạng Pill sáng */
     div[role="radiogroup"] {
-        background: rgba(19, 26, 42, 0.9);
+        background-color: #FFFFFF;
         padding: 0.35rem;
-        border-radius: 14px;
-        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 12px;
+        border: 1px solid #E2E8F0;
         gap: 0.4rem;
     }
     div[role="radiogroup"] > label {
-        border-radius: 10px !important;
+        border-radius: 9px !important;
         padding: 0.5rem 1.1rem !important;
-        transition: all 0.2s ease;
+        transition: background-color 0.15s ease;
     }
 
-    /* Container viền tinh tế hơn */
+    /* Container viền tinh tế */
     [data-testid="stVerticalBlockBorderWrapper"] {
-        border-radius: 16px !important;
-        border: 1px solid rgba(148, 163, 184, 0.14) !important;
-        background: rgba(19, 26, 42, 0.65) !important;
-        backdrop-filter: blur(8px);
+        border-radius: 14px !important;
+        border: 1px solid #E2E8F0 !important;
+        background-color: #FFFFFF !important;
     }
 
-    /* Thẻ Sản Phẩm Premium */
+    /* Thẻ Sản Phẩm Light Mode phẳng */
     .product-card {
-        background: linear-gradient(145deg, rgba(22, 31, 51, 0.95), rgba(15, 22, 37, 0.95));
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 18px;
-        padding: 1.25rem 1.4rem 1rem 1.4rem;
-        margin-bottom: 0.4rem;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-        transition: border-color 0.2s ease, transform 0.2s ease;
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 1.25rem 1.4rem 1.1rem 1.4rem;
+        margin-bottom: 0.45rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .product-card:hover {
-        border-color: rgba(129, 140, 248, 0.45);
+        border-color: #93C5FD;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
     }
     .product-card-best {
-        background: linear-gradient(145deg, rgba(30, 38, 70, 0.95), rgba(15, 23, 42, 0.98));
-        border: 1px solid rgba(99, 102, 241, 0.55);
-        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.18);
+        background-color: #FFFFFF;
+        border: 2px solid #2563EB;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
     }
     .best-pill {
         display: inline-block;
@@ -132,10 +128,10 @@ st.markdown("""
         border-radius: 999px;
         font-size: 0.74rem;
         font-weight: 700;
-        letter-spacing: 0.04em;
-        color: #FEF3C7;
-        background: linear-gradient(90deg, #6366F1, #0EA5E9);
-        margin-bottom: 0.6rem;
+        letter-spacing: 0.03em;
+        color: #FFFFFF;
+        background-color: #2563EB;
+        margin-bottom: 0.65rem;
     }
     .card-header {
         display: flex;
@@ -148,35 +144,35 @@ st.markdown("""
     .brand-badge {
         display: inline-block;
         padding: 0.18rem 0.58rem;
-        border-radius: 7px;
+        border-radius: 6px;
         font-size: 0.74rem;
         font-weight: 700;
-        letter-spacing: 0.05em;
-        color: #38BDF8;
-        background: rgba(56, 189, 248, 0.12);
-        border: 1px solid rgba(56, 189, 248, 0.28);
+        letter-spacing: 0.04em;
+        color: #334155;
+        background-color: #F1F5F9;
+        border: 1px solid #CBD5E1;
         margin-right: 0.5rem;
         vertical-align: middle;
     }
     .prod-title {
-        font-size: 1.25rem;
+        font-size: 1.22rem;
         font-weight: 700;
-        color: #F8FAFC;
+        color: #0F172A;
         line-height: 1.35;
     }
     .price-pill {
-        padding: 0.35rem 0.85rem;
-        border-radius: 12px;
-        font-size: 1.1rem;
+        padding: 0.34rem 0.85rem;
+        border-radius: 10px;
+        font-size: 1.08rem;
         font-weight: 800;
-        color: #34D399;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(52, 211, 153, 0.32);
+        color: #047857;
+        background-color: #ECFDF5;
+        border: 1px solid #A7F3D0;
         white-space: nowrap;
     }
     .specs-line {
         font-size: 0.92rem;
-        color: #CBD5E1;
+        color: #334155;
         margin-bottom: 0.7rem;
         line-height: 1.5;
     }
@@ -188,78 +184,75 @@ st.markdown("""
     }
     .spec-chip {
         font-size: 0.8rem;
-        color: #E2E8F0;
-        background: rgba(30, 41, 59, 0.85);
-        border: 1px solid rgba(148, 163, 184, 0.18);
+        color: #1E293B;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
         padding: 0.25rem 0.65rem;
         border-radius: 8px;
     }
     .spec-chip b {
-        color: #94A3B8;
+        color: #64748B;
         font-weight: 600;
     }
     .reason-box {
-        background: rgba(99, 102, 241, 0.10);
-        border-left: 3px solid #818CF8;
+        background-color: #EFF6FF;
+        border-left: 3px solid #2563EB;
         border-radius: 0 10px 10px 0;
         padding: 0.65rem 0.9rem;
         font-size: 0.9rem;
-        color: #E0E7FF;
+        color: #1E3A8A;
         line-height: 1.5;
     }
 
     /* Winner Banner Tab 2 */
     .winner-banner {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.12));
-        border: 1px solid rgba(52, 211, 153, 0.42);
-        border-radius: 16px;
+        background-color: #ECFDF5;
+        border: 1px solid #6EE7B7;
+        border-radius: 14px;
         padding: 1.15rem 1.35rem;
         margin-bottom: 1rem;
     }
     .winner-title {
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         font-weight: 800;
-        color: #6EE7B7;
+        color: #065F46;
         margin-bottom: 0.35rem;
     }
     .winner-reason {
         font-size: 0.94rem;
-        color: #E2E8F0;
+        color: #1E293B;
         margin: 0;
     }
     .score-num {
         font-size: 2rem;
         font-weight: 800;
-        background: linear-gradient(90deg, #818CF8, #38BDF8);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #2563EB;
         margin: 0.15rem 0;
     }
 
-    /* Nút bấm và Link Button đẹp hơn */
+    /* Nút bấm và Link Button sáng, phẳng */
     .stButton > button, .stLinkButton > a {
-        border-radius: 11px !important;
+        border-radius: 10px !important;
         font-weight: 600 !important;
-        transition: all 0.2s ease !important;
+        transition: all 0.15s ease !important;
     }
     .stLinkButton > a {
-        background: rgba(30, 41, 59, 0.85) !important;
-        border: 1px solid rgba(148, 163, 184, 0.22) !important;
-        color: #F1F5F9 !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        color: #0F172A !important;
     }
     .stLinkButton > a:hover {
-        border-color: #818CF8 !important;
-        background: rgba(99, 102, 241, 0.20) !important;
-        transform: translateY(-1px);
+        border-color: #2563EB !important;
+        background-color: #EFF6FF !important;
+        color: #1D4ED8 !important;
     }
     .stButton > button[kind="primary"] {
-        background: linear-gradient(90deg, #6366F1, #3B82F6) !important;
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
         border: none !important;
-        box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35) !important;
     }
     .stButton > button[kind="primary"]:hover {
-        filter: brightness(1.08);
-        transform: translateY(-1px);
+        background-color: #1D4ED8 !important;
     }
 </style>
 """, unsafe_allow_html=True)
