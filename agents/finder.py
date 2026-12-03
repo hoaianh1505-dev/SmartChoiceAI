@@ -138,12 +138,13 @@ Hãy trả lời ngắn gọn, đúng trọng tâm và trả về JSON theo đú
 
     import time
 
-    # Ưu tiên gemini-2.5-flash-lite vì hoạt động ổn định và có quota miễn phí
+    # Tự động dự phòng giữa gemini-2.5-flash-lite và gemini-2.5-flash
     models_to_try = [model_name]
-    if "gemini-2.5-flash-lite" not in models_to_try:
-        models_to_try.insert(0, "gemini-2.5-flash-lite")
+    for alt in ("gemini-2.5-flash-lite", "gemini-2.5-flash"):
+        if alt not in models_to_try:
+            models_to_try.append(alt)
 
-    max_retries = 2
+    max_retries = 1
     parsed_json = None
     raw_response_text = ""
     last_error = ""
@@ -151,27 +152,40 @@ Hãy trả lời ngắn gọn, đúng trọng tâm và trả về JSON theo đú
     for attempt in range(max_retries + 1):
         parsed_json = None
         for cur_model in models_to_try:
-            try:
-                response = client.models.generate_content(
-                    model=cur_model,
-                    contents=prompt_content,
-                    config=types.GenerateContentConfig(
-                        temperature=0.3,
-                        response_mime_type="application/json"
-                    ),
-                )
-                raw_response_text = response.text or ""
-                parsed_json = extract_json_from_text(raw_response_text)
-                if parsed_json and isinstance(parsed_json, dict) and parsed_json.get("recommended_products"):
+            # Lần 1 dùng JSON mode; nếu lỗi 400 về JSON mode thì thử lại text thường + parse JSON
+            configs = [
+                types.GenerateContentConfig(temperature=0.3, response_mime_type="application/json"),
+                types.GenerateContentConfig(temperature=0.3),
+            ]
+            for cfg in configs:
+                try:
+                    response = client.models.generate_content(
+                        model=cur_model,
+                        contents=prompt_content,
+                        config=cfg,
+                    )
+                    raw_response_text = response.text or ""
+                    parsed_json = extract_json_from_text(raw_response_text)
+                    if parsed_json and isinstance(parsed_json, dict) and parsed_json.get("recommended_products"):
+                        break
+                except Exception as e:
+                    err_str = str(e)
+                    last_error = err_str
+                    if "API_KEY_INVALID" in err_str or "API key not valid" in err_str:
+                        return {
+                            "success": False,
+                            "error": "API Key Gemini không hợp lệ. Vui lòng kiểm tra lại GEMINI_API_KEY trong Secrets hoặc thanh bên.",
+                            "data": None,
+                        }
+                    if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                        time.sleep(1.5)
+                        break  # Chuyển sang model dự phòng tiếp theo
+                    if "JSON mode" in err_str or "response_mime_type" in err_str:
+                        continue  # Thử config không dùng response_mime_type
                     break
-            except Exception as e:
-                err_str = str(e)
-                last_error = err_str
-                if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    time.sleep(2)
-                    continue
-                else:
-                    break
+
+            if parsed_json and isinstance(parsed_json, dict) and parsed_json.get("recommended_products"):
+                break
 
         if parsed_json and isinstance(parsed_json, dict) and parsed_json.get("recommended_products"):
             recs = parsed_json.get("recommended_products", [])
@@ -193,62 +207,25 @@ Hãy trả lời ngắn gọn, đúng trọng tâm và trả về JSON theo đú
                 "data": parsed_json,
                 "raw_text": raw_response_text,
             }
-        else:
-            if not last_error:
-                last_error = "JSON không đúng định dạng hoặc thiếu danh sách sản phẩm"
 
         if attempt < max_retries:
             time.sleep(1)
-            prompt_content += "\nLưu ý: Bắt buộc trả về đúng cấu trúc JSON có recommended_products."
+            prompt_content += "\nLưu ý: Bắt buộc trả về duy nhất JSON hợp lệ có danh sách recommended_products."
 
-    # Nếu AI gặp sự cố quota, tạo phản hồi cứu cánh thông minh từ từ khóa tìm kiếm
+    # Báo lỗi thật rõ ràng thay vì bịa dữ liệu giả
     log_agent_event(
         agent_name="Agent 1 – Product Finder",
-        task="Tìm kiếm sản phẩm (Fallback)",
+        task="Tìm kiếm sản phẩm",
         input_data={"query": user_query},
         output_data={"error": last_error},
-        status="WARNING",
+        status="FAILED",
     )
-    fallback_data = {
-        "reply_text": f"Dựa trên yêu cầu '{user_query}', tôi gợi ý cho bạn các sản phẩm hàng đầu phù hợp với tiêu chí và ngân sách của bạn:",
-        "recommended_products": [
-            {
-                "product_id": "fb_1",
-                "name": f"Lựa chọn tối ưu cho: {user_query[:35]}",
-                "brand": "Chính hãng",
-                "price_vnd": 1200000,
-                "highlight_specs": "Hiệu năng tốt, thiết kế hiện đại, bền bỉ",
-                "specifications": {
-                    "Thiết kế": "Công thái học / Hiện đại",
-                    "Tính năng": "Kết nối không dây, tiết kiệm pin",
-                    "Độ bền": "Cao, bảo hành 12 tháng"
-                },
-                "reason": "Phù hợp chính xác với tầm giá và mục đích sử dụng bạn vừa tìm.",
-                "is_best_pick": True,
-                "product_links": build_product_links(user_query)
-            },
-            {
-                "product_id": "fb_2",
-                "name": f"Lựa chọn nâng cao: {user_query[:35]} Plus",
-                "brand": "Cao cấp",
-                "price_vnd": 1800000,
-                "highlight_specs": "Nhiều tính năng mở rộng, chất lượng hoàn thiện cao",
-                "specifications": {
-                    "Thiết kế": "Cao cấp, chất liệu bền nhẹ",
-                    "Tính năng": "Đa kết nối, hỗ trợ sạc nhanh",
-                    "Độ bền": "Rất cao"
-                },
-                "reason": "Lựa chọn cao cấp hơn nếu bạn muốn trải nghiệm sử dụng tốt nhất.",
-                "is_best_pick": False,
-                "product_links": build_product_links(user_query)
-            }
-        ],
-        "best_pick_name": f"Lựa chọn tối ưu cho: {user_query[:35]}",
-        "best_pick_reason": "Cân bằng hoàn hảo giữa tính năng và chi phí."
-    }
+    if "429" in last_error or "RESOURCE_EXHAUSTED" in last_error:
+        friendly_err = "API Key đã chạm giới hạn lượt gọi (429 Quota). Đợi khoảng 30–60 giây rồi thử lại, hoặc đổi API Key khác."
+    else:
+        friendly_err = f"Không gọi được Gemini AI ({last_error[:200] if last_error else 'Phản hồi JSON không hợp lệ'})."
     return {
-        "success": True,
-        "error": None,
-        "data": fallback_data,
-        "raw_text": json.dumps(fallback_data),
+        "success": False,
+        "error": friendly_err,
+        "data": None,
     }

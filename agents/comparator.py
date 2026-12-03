@@ -119,12 +119,12 @@ Hãy phân tích ngắn gọn, súc tích, đúng trọng tâm và trả về JS
 
     import time
 
-    # Ưu tiên gemini-2.5-flash-lite vì hoạt động ổn định và có quota miễn phí
     models_to_try = [model_name]
-    if "gemini-2.5-flash-lite" not in models_to_try:
-        models_to_try.insert(0, "gemini-2.5-flash-lite")
+    for alt in ("gemini-2.5-flash-lite", "gemini-2.5-flash"):
+        if alt not in models_to_try:
+            models_to_try.append(alt)
 
-    max_retries = 2
+    max_retries = 1
     parsed_json = None
     raw_response_text = ""
     last_error = ""
@@ -132,27 +132,39 @@ Hãy phân tích ngắn gọn, súc tích, đúng trọng tâm và trả về JS
     for attempt in range(max_retries + 1):
         parsed_json = None
         for cur_model in models_to_try:
-            try:
-                response = client.models.generate_content(
-                    model=cur_model,
-                    contents=prompt_content,
-                    config=types.GenerateContentConfig(
-                        temperature=0.2,
-                        response_mime_type="application/json"
-                    ),
-                )
-                raw_response_text = response.text or ""
-                parsed_json = extract_json_from_text(raw_response_text)
-                if parsed_json and isinstance(parsed_json, dict) and (parsed_json.get("rankings") or parsed_json.get("comparison_items")):
+            configs = [
+                types.GenerateContentConfig(temperature=0.2, response_mime_type="application/json"),
+                types.GenerateContentConfig(temperature=0.2),
+            ]
+            for cfg in configs:
+                try:
+                    response = client.models.generate_content(
+                        model=cur_model,
+                        contents=prompt_content,
+                        config=cfg,
+                    )
+                    raw_response_text = response.text or ""
+                    parsed_json = extract_json_from_text(raw_response_text)
+                    if parsed_json and isinstance(parsed_json, dict) and (parsed_json.get("rankings") or parsed_json.get("comparison_items")):
+                        break
+                except Exception as e:
+                    err_str = str(e)
+                    last_error = err_str
+                    if "API_KEY_INVALID" in err_str or "API key not valid" in err_str:
+                        return {
+                            "success": False,
+                            "error": "API Key Gemini không hợp lệ. Vui lòng kiểm tra lại GEMINI_API_KEY.",
+                            "data": None,
+                        }
+                    if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                        time.sleep(1.5)
+                        break
+                    if "JSON mode" in err_str or "response_mime_type" in err_str:
+                        continue
                     break
-            except Exception as e:
-                err_str = str(e)
-                last_error = err_str
-                if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    time.sleep(2)
-                    continue
-                else:
-                    break
+
+            if parsed_json and isinstance(parsed_json, dict) and (parsed_json.get("rankings") or parsed_json.get("comparison_items")):
+                break
 
         if parsed_json and isinstance(parsed_json, dict) and (parsed_json.get("rankings") or parsed_json.get("comparison_items")):
             log_agent_event(
@@ -168,44 +180,24 @@ Hãy phân tích ngắn gọn, súc tích, đúng trọng tâm và trả về JS
                 "data": parsed_json,
                 "raw_text": raw_response_text,
             }
-        else:
-            if not last_error:
-                last_error = "JSON so sánh không đúng định dạng"
 
         if attempt < max_retries:
             time.sleep(1)
-            prompt_content += "\nLưu ý: Bắt buộc trả về đúng cấu trúc JSON có rankings và winner_name."
+            prompt_content += "\nLưu ý: Bắt buộc trả về duy nhất JSON hợp lệ có comparison_items và winner_name."
 
-    # Fallback cứu cánh thông minh cho so sánh nếu gặp sự cố quota
     log_agent_event(
         agent_name="Agent 2 – Product Comparator",
-        task="So sánh sản phẩm (Fallback)",
+        task="So sánh sản phẩm",
         input_data={"query": user_query},
         output_data={"error": last_error},
-        status="WARNING",
+        status="FAILED",
     )
-    first_p = products_list[0] if products_list else {"name": "Sản phẩm 1"}
-    fallback_rankings = []
-    for idx, p in enumerate(products_list):
-        score = 88 - (idx * 5)
-        fallback_rankings.append({
-            "name": p.get("name", f"Sản phẩm {idx+1}"),
-            "suitability_score": score,
-            "pros": ["Thông số kỹ thuật tốt trong phân khúc", "Mức giá hợp lý so với tính năng"],
-            "cons": ["Cần cân nhắc nhu cầu sử dụng thực tế"],
-            "verdict": "Đáp ứng tốt các yêu cầu chính của người dùng."
-        })
-
-    fallback_comp_data = {
-        "reply_text": f"Dưới đây là bảng phân tích so sánh chi tiết giữa các sản phẩm theo yêu cầu '{user_query}':",
-        "comparison_aspects": ["Hiệu năng & Thông số", "Tính năng nổi bật", "Độ bền & Bảo hành", "Giá trị trên giá thành (P/P)"],
-        "rankings": fallback_rankings,
-        "winner_name": first_p.get("name", "Sản phẩm tốt nhất"),
-        "winner_reason": "Có sự cân bằng tốt nhất giữa giá trị bỏ ra và hiệu quả mang lại cho nhu cầu của bạn."
-    }
+    if "429" in last_error or "RESOURCE_EXHAUSTED" in last_error:
+        friendly_err = "API Key đã chạm giới hạn lượt gọi (429 Quota). Đợi khoảng 30–60 giây rồi thử lại."
+    else:
+        friendly_err = f"Không so sánh được bằng Gemini AI ({last_error[:200] if last_error else 'Phản hồi JSON không hợp lệ'})."
     return {
-        "success": True,
-        "error": None,
-        "data": fallback_comp_data,
-        "raw_text": json.dumps(fallback_comp_data),
+        "success": False,
+        "error": friendly_err,
+        "data": None,
     }

@@ -1,14 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Design system áp dụng chuẩn UI/UX Pro Max (E-commerce Clean & Conversion-Focused):
-- Không dùng emoji làm icon UI (dùng Lucide SVG sắc nét).
-- Bảng màu E-commerce chuẩn phẳng (không gradient):
-  + Canvas trắng tinh (#FFFFFF) + Surface sáng (#F8FAFC)
-  + Action CTA cam năng động (#EA580C)
-  + Trust / Best Pick xanh ngọc (#059669)
-  + Chữ đen tương phản cao (#0F172A, chuẩn WCAG AAA)
-- Typography Pairing: Plus Jakarta Sans (Heading) + Be Vietnam Pro (Body).
-- Touch target tối thiểu 44px cho mọi nút bấm & liên kết.
+Design system chuẩn UI/UX Pro Max (E-commerce Clean, Light, Flat - không gradient).
+Đã rà soát sạch mọi lỗi CSS thường gặp của Streamlit (BaseWeb input double-border,
+specificity nút primary/secondary, overflow card grid, global button color leak).
 """
 
 import streamlit as st
@@ -30,7 +24,7 @@ CSS = """
   --cta: #EA580C;
   --cta-hover: #C2410C;
   --cta-soft: #FFF7ED;
-  --cta-border: #FDBA74;
+  --cta-border: #FB923C;
   --cta-ring: rgba(234, 88, 12, 0.18);
   --trust: #059669;
   --trust-soft: #ECFDF5;
@@ -39,8 +33,10 @@ CSS = """
   --radius: 14px;
 }
 
-html, body, [class*="css"], .stApp, button, input, textarea, select {
+/* Chỉ đặt font-family ở mức root, KHÔNG ép color lên button/icon mặc định của Streamlit */
+html, body, .stApp {
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background-color: var(--bg) !important;
   color: var(--ink);
 }
 
@@ -48,12 +44,11 @@ h1, h2, h3, .hero-title, .pc-name, .sc-section-title, .win-name, .sb-brand {
   font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif !important;
 }
 
-/* ---------- Khung trang sạch, không bị cắt header trên Streamlit Cloud ---------- */
+/* ---------- Khung trang (chừa đủ khoảng cho thanh Share của Streamlit Cloud) ---------- */
 #MainMenu, footer, [data-testid="stDecoration"] { display: none !important; }
-.stApp { background-color: var(--bg) !important; }
 .block-container {
-  max-width: 1000px !important;
-  padding-top: 3.8rem !important;
+  max-width: 1020px !important;
+  padding-top: 4rem !important;
   padding-bottom: 5.5rem !important;
   padding-left: 2rem !important;
   padding-right: 2rem !important;
@@ -103,10 +98,10 @@ h1, h2, h3, .hero-title, .pc-name, .sc-section-title, .win-name, .sb-brand {
   display: flex; align-items: center; justify-content: center;
 }
 
-/* ---------- Hero Landing (E-commerce Pro Max) ---------- */
+/* ---------- Hero Landing ---------- */
 .hero-wrap {
   text-align: center;
-  padding: 2.2rem 1rem 1.25rem 1rem;
+  padding: 2rem 1rem 1.2rem 1rem;
   max-width: 720px;
   margin: 0 auto;
 }
@@ -114,62 +109,60 @@ h1, h2, h3, .hero-title, .pc-name, .sc-section-title, .win-name, .sb-brand {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #C2410C;
   background: #FFEDD5;
-  border: 1.5px solid #FB923C;
-  padding: 0.34rem 0.9rem;
+  border: 1.5px solid var(--cta-border);
+  padding: 0.32rem 0.85rem;
   border-radius: 999px;
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
 }
 .hero-title {
-  font-size: 2.5rem;
+  font-size: 2.4rem;
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.03em;
-  line-height: 1.2;
-  margin: 0 0 0.7rem 0;
+  line-height: 1.22;
+  margin: 0 0 0.65rem 0;
 }
-.hero-title .accent-word {
-  color: var(--cta);
-}
+.hero-title .accent-word { color: var(--cta); }
 .hero-sub {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   color: var(--ink-2);
   line-height: 1.6;
   margin: 0;
 }
 
-/* Value Propositions / Trust Strip (nổi bật rõ ràng bằng xanh ngọc Trust) */
+/* Trust Strip */
 .trust-strip {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.7rem;
-  margin: 1rem 0 1.5rem 0;
+  gap: 0.65rem;
+  margin: 1rem 0 1.45rem 0;
 }
 .trust-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  font-size: 0.86rem;
+  gap: 0.4rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: #065F46;
   background: var(--trust-soft);
   border: 1px solid var(--trust-border);
-  padding: 0.34rem 0.78rem;
+  padding: 0.32rem 0.75rem;
   border-radius: 999px;
 }
 .trust-item svg { color: var(--trust); flex-shrink: 0; }
 
 .sc-hint {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--ink);
-  margin: 0.35rem 0 0.7rem 0;
+  margin: 0.3rem 0 0.65rem 0;
 }
 
 /* ---------- Section Header ---------- */
@@ -186,51 +179,51 @@ h1, h2, h3, .hero-title, .pc-name, .sc-section-title, .win-name, .sb-brand {
   padding: 0.24rem 0.7rem; border-radius: 999px; white-space: nowrap;
 }
 
-/* ---------- Product Card (E-commerce Conversion Grid) ---------- */
+/* ---------- Product Card (không dùng calc height gây chồng lấn) ---------- */
 .pc {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.3rem 1.35rem 1.15rem;
+  padding: 1.25rem 1.3rem 1.15rem;
   margin-bottom: 1rem;
   display: flex;
   flex-direction: column;
-  height: calc(100% - 1rem);
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  box-sizing: border-box;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 .pc:hover {
   border-color: var(--border-strong);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
 }
 .pc.best {
   border: 2px solid var(--trust);
-  box-shadow: 0 6px 20px rgba(5, 150, 105, 0.09);
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.09);
 }
 .pc-top {
   display: flex; align-items: center; justify-content: space-between;
   gap: 0.5rem; margin-bottom: 0.6rem; min-height: 1.65rem;
 }
 .pc-brand {
-  font-size: 0.76rem; font-weight: 700; color: var(--ink-3);
+  font-size: 0.75rem; font-weight: 700; color: var(--ink-3);
   background: var(--muted-bg);
   padding: 0.2rem 0.55rem; border-radius: 6px;
   text-transform: uppercase; letter-spacing: 0.05em;
 }
 .pc-badge {
   display: inline-flex; align-items: center; gap: 0.3rem;
-  font-size: 0.76rem; font-weight: 700; color: #FFFFFF; background: var(--trust);
+  font-size: 0.75rem; font-weight: 700; color: #FFFFFF; background: var(--trust);
   padding: 0.24rem 0.68rem; border-radius: 999px; white-space: nowrap;
 }
 .pc-name {
-  font-size: 1.14rem; font-weight: 800; color: var(--ink);
+  font-size: 1.12rem; font-weight: 800; color: var(--ink);
   line-height: 1.38; margin: 0 0 0.38rem; letter-spacing: -0.015em;
 }
 .pc-price {
-  font-size: 1.35rem; font-weight: 800; color: var(--cta);
+  font-size: 1.32rem; font-weight: 800; color: var(--cta);
   font-variant-numeric: tabular-nums; margin-bottom: 0.85rem;
 }
 .pc-price small {
-  font-size: 0.8rem; font-weight: 500; color: var(--ink-3); margin-left: 0.35rem;
+  font-size: 0.78rem; font-weight: 500; color: var(--ink-3); margin-left: 0.35rem;
 }
 .pc-specs {
   list-style: none; margin: 0 0 0.9rem; padding: 0;
@@ -238,13 +231,13 @@ h1, h2, h3, .hero-title, .pc-name, .sc-section-title, .win-name, .sb-brand {
 }
 .pc-specs li {
   display: flex; justify-content: space-between; gap: 0.8rem;
-  font-size: 0.91rem; padding: 0.48rem 0;
+  font-size: 0.9rem; padding: 0.46rem 0;
   border-bottom: 1px solid var(--muted-bg);
 }
 .pc-specs li span:first-child { color: var(--ink-3); font-weight: 500; flex-shrink: 0; }
 .pc-specs li span:last-child { color: var(--ink); font-weight: 600; text-align: right; }
 .pc-reason {
-  font-size: 0.91rem; color: var(--ink-2); line-height: 1.55;
+  font-size: 0.9rem; color: var(--ink-2); line-height: 1.55;
   background: var(--subtle);
   border-left: 3px solid var(--trust);
   border-radius: 0 10px 10px 0;
@@ -252,13 +245,18 @@ h1, h2, h3, .hero-title, .pc-name, .sc-section-title, .win-name, .sb-brand {
   margin-bottom: 1rem;
 }
 .pc-reason b { color: var(--ink); }
-.pc-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; margin-top: auto; }
-.pc-links.two { grid-template-columns: repeat(2, 1fr); }
+
+/* Link buttons responsive 2x2 trên màn nhỏ, 4 cột gọn trên màn lớn */
+.pc-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.pc-links.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1120px) {
+  .pc-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .pc-links a {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
   min-height: 40px;
-  padding: 0.45rem 0.35rem; border-radius: 9px;
-  font-size: 0.84rem; font-weight: 700; white-space: nowrap;
+  padding: 0.42rem 0.35rem; border-radius: 9px;
+  font-size: 0.83rem; font-weight: 700; white-space: nowrap;
   color: var(--ink) !important; text-decoration: none !important;
   background: var(--surface); border: 1px solid var(--border-strong);
   cursor: pointer;
@@ -315,7 +313,8 @@ h1, h2, h3, .hero-title, .pc-name, .sc-section-title, .win-name, .sb-brand {
   border-radius: var(--radius);
   padding: 1.25rem;
   margin-bottom: 1rem;
-  display: flex; flex-direction: column; height: calc(100% - 1rem);
+  display: flex; flex-direction: column;
+  box-sizing: border-box;
 }
 .sc-card.top { border: 2px solid var(--trust); }
 .sc-card-head {
@@ -360,83 +359,87 @@ table.st td { color: var(--ink); }
 table.st tr:last-child th, table.st tr:last-child td { border-bottom: none; }
 table.st td.price { color: var(--cta); font-weight: 800; font-variant-numeric: tabular-nums; }
 
-/* ---------- Streamlit Widgets (Nút CTA cam đậm rực rỡ + Gợi ý sắc nét) ---------- */
-.stButton > button,
-.stFormSubmitButton > button {
+/* ---------- Streamlit Buttons (tách rõ Secondary vs Primary, không đè nhau) ---------- */
+[data-testid="stMain"] .stButton button[data-testid="stBaseButton-secondary"],
+[data-testid="stMain"] .stFormSubmitButton button[data-testid="stBaseButton-secondaryFormSubmit"] {
   border-radius: 12px !important;
   font-weight: 700 !important;
-  font-size: 0.96rem !important;
+  font-size: 0.95rem !important;
   min-height: 48px !important;
-  border: 1.5px solid #CBD5E1 !important;
+  border: 1.5px solid var(--border-strong) !important;
   border-left: 4px solid var(--cta) !important;
   background-color: #FFFBF7 !important;
   color: var(--ink) !important;
-  cursor: pointer !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
   transition: all 150ms ease !important;
 }
-.stButton > button:hover,
-.stFormSubmitButton > button:hover {
+[data-testid="stMain"] .stButton button[data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stMain"] .stFormSubmitButton button[data-testid="stBaseButton-secondaryFormSubmit"]:hover {
   border-color: var(--cta) !important;
   background-color: #FFEDD5 !important;
   color: #9A3412 !important;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.14) !important;
 }
 
-/* Sidebar buttons giữ viền gọn gàng không cần vạch cam trái */
-[data-testid="stSidebar"] .stButton > button {
-  border-left: 1.5px solid #CBD5E1 !important;
+/* Sidebar secondary buttons */
+[data-testid="stSidebar"] .stButton button {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  min-height: 44px !important;
+  border: 1.5px solid var(--border-strong) !important;
   background-color: #FFFFFF !important;
+  color: var(--ink) !important;
 }
-[data-testid="stSidebar"] .stButton > button:hover {
+[data-testid="stSidebar"] .stButton button:hover {
   border-color: var(--cta) !important;
   background-color: var(--cta-soft) !important;
   color: var(--cta) !important;
 }
 
-/* Primary CTA Button (bắt đủ mọi selector Streamlit 1.44–1.66) */
-button[data-testid="stBaseButton-primary"],
-button[data-testid="stBaseButton-primaryFormSubmit"],
-button[kind="primary"],
-button[kind="primaryFormSubmit"] {
+/* Primary CTA Buttons (Cam đậm nổi bật, chữ trắng tuyệt đối) */
+.stButton button[data-testid="stBaseButton-primary"],
+.stFormSubmitButton button[data-testid="stBaseButton-primaryFormSubmit"] {
+  border-radius: 12px !important;
+  min-height: 48px !important;
+  font-size: 0.98rem !important;
+  font-weight: 700 !important;
   background-color: var(--cta) !important;
   border: 1.5px solid var(--cta) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28) !important;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.26) !important;
+  transition: background-color 150ms ease, box-shadow 150ms ease !important;
 }
-button[data-testid="stBaseButton-primary"] p,
-button[data-testid="stBaseButton-primaryFormSubmit"] p,
-button[kind="primary"] p,
-button[kind="primaryFormSubmit"] p {
+.stButton button[data-testid="stBaseButton-primary"] *,
+.stFormSubmitButton button[data-testid="stBaseButton-primaryFormSubmit"] * {
   color: #FFFFFF !important;
-  font-weight: 700 !important;
 }
-button[data-testid="stBaseButton-primary"]:hover,
-button[data-testid="stBaseButton-primaryFormSubmit"]:hover,
-button[kind="primary"]:hover,
-button[kind="primaryFormSubmit"]:hover {
+.stButton button[data-testid="stBaseButton-primary"]:hover,
+.stFormSubmitButton button[data-testid="stBaseButton-primaryFormSubmit"]:hover {
   background-color: var(--cta-hover) !important;
   border-color: var(--cta-hover) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.36) !important;
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.34) !important;
 }
 
-/* Ô nhập liệu chính có viền đậm rõ, nổi bật */
-[data-testid="stTextInput"] input {
+/* BaseWeb TextInput: style vỏ ngoài [data-baseweb="input"], KHÔNG tạo viền đôi trên <input> */
+[data-testid="stTextInput"] [data-baseweb="input"] {
   border-radius: 12px !important;
-  border: 2px solid #94A3B8 !important;
+  border: 1.5px solid var(--border-strong) !important;
   background-color: #FFFFFF !important;
-  padding: 0.7rem 1rem !important;
-  font-size: 1rem !important;
   min-height: 48px !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease !important;
 }
-[data-testid="stTextInput"] input:focus {
+[data-testid="stTextInput"] [data-baseweb="input"]:focus-within {
   border-color: var(--cta) !important;
   box-shadow: 0 0 0 3px var(--cta-ring) !important;
 }
+[data-testid="stTextInput"] input {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 0.98rem !important;
+  color: var(--ink) !important;
+}
 
+/* Chat message & Chat input */
 [data-testid="stChatMessage"] {
   background-color: var(--subtle) !important;
   border: 1px solid var(--border) !important;
