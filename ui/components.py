@@ -83,8 +83,10 @@ def empty_state(icon: str, title: str, subtitle: str) -> None:
     render_html(f"""
     <div class="sc-empty">
       <div class="sc-empty-icon">{icon}</div>
-      <p class="sc-empty-title">{_esc(title)}</p>
-      <p class="sc-empty-sub">{_esc(subtitle)}</p>
+      <div>
+        <p class="sc-empty-title">{_esc(title)}</p>
+        <p class="sc-empty-sub">{_esc(subtitle)}</p>
+      </div>
     </div>
     """)
 
