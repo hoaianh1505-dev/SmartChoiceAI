@@ -179,6 +179,7 @@ def page_find() -> None:
             "SmartChoice AI",
             "Tìm đúng sản phẩm, chọn mua nhanh hơn.",
             "Mô tả nhu cầu và ngân sách của bạn — AI sẽ lọc ra những mẫu đáng mua nhất kèm link Shopee, Lazada, Tiki.",
+            accent_phrase="chọn mua nhanh hơn.",
         )
 
         with st.form("hero_search", clear_on_submit=True, border=False):
@@ -319,6 +320,7 @@ def page_compare() -> None:
             "So sánh đối đầu",
             "Đặt 2–3 sản phẩm lên bàn cân.",
             "Nhập tên các sản phẩm muốn so sánh để AI đối chiếu thông số, chấm điểm thang 100 và chỉ ra mẫu đáng mua nhất.",
+            accent_phrase="lên bàn cân.",
         )
         with st.form("direct_compare", clear_on_submit=True, border=False):
             c1, c2 = st.columns([4.2, 1], vertical_alignment="bottom")

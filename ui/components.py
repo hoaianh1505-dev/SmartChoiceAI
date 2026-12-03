@@ -102,11 +102,15 @@ def _links_html(name: str, links: Optional[Dict[str, str]] = None, compact: bool
 
 
 # ----------------- Hero & Trust Strip -----------------
-def hero(kicker: str, title: str, subtitle: str) -> None:
+def hero(kicker: str, title: str, subtitle: str, accent_phrase: str = "") -> None:
+    title_html = _esc(title)
+    if accent_phrase:
+        esc_acc = _esc(accent_phrase)
+        title_html = title_html.replace(esc_acc, f'<span class="accent-word">{esc_acc}</span>', 1)
     render_html(f"""
     <div class="hero-wrap">
       <div class="hero-kicker">{SVG_SPARKLES}<span>{_esc(kicker)}</span></div>
-      <h1 class="hero-title">{_esc(title)}</h1>
+      <h1 class="hero-title">{title_html}</h1>
       <p class="hero-sub">{_esc(subtitle)}</p>
     </div>
     """)

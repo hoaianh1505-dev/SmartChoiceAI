@@ -113,56 +113,63 @@ h1, h2, h3, .hero-title, .pc-name, .sc-section-title, .win-name, .sb-brand {
 .hero-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  gap: 0.42rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--cta);
-  background: var(--cta-soft);
-  border: 1px solid var(--cta-border);
-  padding: 0.3rem 0.8rem;
+  color: #C2410C;
+  background: #FFEDD5;
+  border: 1.5px solid #FB923C;
+  padding: 0.34rem 0.9rem;
   border-radius: 999px;
-  margin-bottom: 0.95rem;
+  margin-bottom: 1rem;
 }
 .hero-title {
-  font-size: 2.35rem;
+  font-size: 2.5rem;
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.03em;
   line-height: 1.2;
-  margin: 0 0 0.65rem 0;
+  margin: 0 0 0.7rem 0;
+}
+.hero-title .accent-word {
+  color: var(--cta);
 }
 .hero-sub {
-  font-size: 1.04rem;
-  color: var(--ink-3);
+  font-size: 1.05rem;
+  color: var(--ink-2);
   line-height: 1.6;
   margin: 0;
 }
 
-/* Value Propositions / Trust Strip */
+/* Value Propositions / Trust Strip (nổi bật rõ ràng bằng xanh ngọc Trust) */
 .trust-strip {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 1.25rem;
-  margin: 0.85rem 0 1.4rem 0;
+  gap: 0.7rem;
+  margin: 1rem 0 1.5rem 0;
 }
 .trust-item {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
   font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ink-2);
+  font-weight: 700;
+  color: #065F46;
+  background: var(--trust-soft);
+  border: 1px solid var(--trust-border);
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
 }
 .trust-item svg { color: var(--trust); flex-shrink: 0; }
 
 .sc-hint {
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 700;
-  color: var(--ink-3);
-  margin: 0.4rem 0 0.65rem 0;
+  color: var(--ink);
+  margin: 0.35rem 0 0.7rem 0;
 }
 
 /* ---------- Section Header ---------- */
@@ -353,40 +360,77 @@ table.st td { color: var(--ink); }
 table.st tr:last-child th, table.st tr:last-child td { border-bottom: none; }
 table.st td.price { color: var(--cta); font-weight: 800; font-variant-numeric: tabular-nums; }
 
-/* ---------- Streamlit Widgets (44px touch targets, focus rings) ---------- */
-.stButton > button, .stFormSubmitButton > button {
-  border-radius: 11px !important;
-  font-weight: 600 !important;
-  font-size: 0.94rem !important;
-  min-height: 46px !important;
-  border: 1px solid var(--border-strong) !important;
-  background-color: var(--surface) !important;
+/* ---------- Streamlit Widgets (Nút CTA cam đậm rực rỡ + Gợi ý sắc nét) ---------- */
+.stButton > button,
+.stFormSubmitButton > button {
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  font-size: 0.96rem !important;
+  min-height: 48px !important;
+  border: 1.5px solid #CBD5E1 !important;
+  border-left: 4px solid var(--cta) !important;
+  background-color: #FFFBF7 !important;
   color: var(--ink) !important;
   cursor: pointer !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
   transition: all 150ms ease !important;
 }
-.stButton > button:hover {
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+  border-color: var(--cta) !important;
+  background-color: #FFEDD5 !important;
+  color: #9A3412 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.14) !important;
+}
+
+/* Sidebar buttons giữ viền gọn gàng không cần vạch cam trái */
+[data-testid="stSidebar"] .stButton > button {
+  border-left: 1.5px solid #CBD5E1 !important;
+  background-color: #FFFFFF !important;
+}
+[data-testid="stSidebar"] .stButton > button:hover {
   border-color: var(--cta) !important;
   background-color: var(--cta-soft) !important;
   color: var(--cta) !important;
 }
-.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] {
+
+/* Primary CTA Button (bắt đủ mọi selector Streamlit 1.44–1.66) */
+button[data-testid="stBaseButton-primary"],
+button[data-testid="stBaseButton-primaryFormSubmit"],
+button[kind="primary"],
+button[kind="primaryFormSubmit"] {
   background-color: var(--cta) !important;
-  border-color: var(--cta) !important;
+  border: 1.5px solid var(--cta) !important;
   color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28) !important;
 }
-.stButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primary"]:hover {
+button[data-testid="stBaseButton-primary"] p,
+button[data-testid="stBaseButton-primaryFormSubmit"] p,
+button[kind="primary"] p,
+button[kind="primaryFormSubmit"] p {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+button[data-testid="stBaseButton-primary"]:hover,
+button[data-testid="stBaseButton-primaryFormSubmit"]:hover,
+button[kind="primary"]:hover,
+button[kind="primaryFormSubmit"]:hover {
   background-color: var(--cta-hover) !important;
   border-color: var(--cta-hover) !important;
   color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.36) !important;
 }
 
+/* Ô nhập liệu chính có viền đậm rõ, nổi bật */
 [data-testid="stTextInput"] input {
-  border-radius: 11px !important;
-  border: 1.5px solid var(--border-strong) !important;
-  padding: 0.65rem 0.95rem !important;
-  font-size: 0.98rem !important;
-  min-height: 46px !important;
+  border-radius: 12px !important;
+  border: 2px solid #94A3B8 !important;
+  background-color: #FFFFFF !important;
+  padding: 0.7rem 1rem !important;
+  font-size: 1rem !important;
+  min-height: 48px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
 }
 [data-testid="stTextInput"] input:focus {
   border-color: var(--cta) !important;
