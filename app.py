@@ -5,6 +5,7 @@ Hoạt động linh hoạt bằng 100% Gemini AI, không dùng dữ liệu cố 
 Giao diện ô gõ trực quan, dễ nhập liệu trên mọi thiết bị.
 """
 
+import html
 import json
 import os
 import re
@@ -14,7 +15,7 @@ from dotenv import load_dotenv
 # Nạp biến môi trường từ .env
 load_dotenv()
 
-from agents.finder import run_finder_agent
+from agents.finder import run_finder_agent, build_product_links
 from agents.comparator import run_comparator_agent
 from agents.logger import log_agent_event, clear_agent_logs
 
@@ -29,18 +30,236 @@ st.set_page_config(
 # ----------------- Tùy biến Giao diện CSS -----------------
 st.markdown("""
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Nền chính với ánh sáng ambient nhẹ */
+    .stApp {
+        background: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+                    radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.10) 0%, transparent 40%),
+                    #0B0F19;
+    }
+
+    /* Sidebar tinh gọn */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #101626 0%, #0B0F19 100%);
+        border-right: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* Hero Header */
+    .hero-box {
+        padding: 1.4rem 1.6rem;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.85));
+        border: 1px solid rgba(129, 140, 248, 0.22);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
+        margin-bottom: 1.2rem;
+    }
+    .hero-badge {
+        display: inline-block;
+        padding: 0.28rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        color: #A5B4FC;
+        background: rgba(99, 102, 241, 0.16);
+        border: 1px solid rgba(129, 140, 248, 0.35);
+        margin-bottom: 0.65rem;
+    }
     .main-title {
-        font-size: 2.3rem;
+        font-size: 2.2rem;
         font-weight: 800;
-        background: linear-gradient(90deg, #1E3A8A, #3B82F6, #06B6D4);
+        letter-spacing: -0.02em;
+        background: linear-gradient(90deg, #F8FAFC 0%, #A5B4FC 50%, #38BDF8 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.3rem;
+        line-height: 1.2;
     }
     .sub-title {
-        font-size: 1.05rem;
-        color: #475569;
-        margin-bottom: 1.2rem;
+        font-size: 0.98rem;
+        color: #94A3B8;
+        margin: 0;
+    }
+
+    /* Radio Tab Switcher dạng Pill hiện đại */
+    div[role="radiogroup"] {
+        background: rgba(19, 26, 42, 0.9);
+        padding: 0.35rem;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        gap: 0.4rem;
+    }
+    div[role="radiogroup"] > label {
+        border-radius: 10px !important;
+        padding: 0.5rem 1.1rem !important;
+        transition: all 0.2s ease;
+    }
+
+    /* Container viền tinh tế hơn */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-radius: 16px !important;
+        border: 1px solid rgba(148, 163, 184, 0.14) !important;
+        background: rgba(19, 26, 42, 0.65) !important;
+        backdrop-filter: blur(8px);
+    }
+
+    /* Thẻ Sản Phẩm Premium */
+    .product-card {
+        background: linear-gradient(145deg, rgba(22, 31, 51, 0.95), rgba(15, 22, 37, 0.95));
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 18px;
+        padding: 1.25rem 1.4rem 1rem 1.4rem;
+        margin-bottom: 0.4rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .product-card:hover {
+        border-color: rgba(129, 140, 248, 0.45);
+    }
+    .product-card-best {
+        background: linear-gradient(145deg, rgba(30, 38, 70, 0.95), rgba(15, 23, 42, 0.98));
+        border: 1px solid rgba(99, 102, 241, 0.55);
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.18);
+    }
+    .best-pill {
+        display: inline-block;
+        padding: 0.24rem 0.72rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #FEF3C7;
+        background: linear-gradient(90deg, #6366F1, #0EA5E9);
+        margin-bottom: 0.6rem;
+    }
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+    }
+    .brand-badge {
+        display: inline-block;
+        padding: 0.18rem 0.58rem;
+        border-radius: 7px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: #38BDF8;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        margin-right: 0.5rem;
+        vertical-align: middle;
+    }
+    .prod-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #F8FAFC;
+        line-height: 1.35;
+    }
+    .price-pill {
+        padding: 0.35rem 0.85rem;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #34D399;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.32);
+        white-space: nowrap;
+    }
+    .specs-line {
+        font-size: 0.92rem;
+        color: #CBD5E1;
+        margin-bottom: 0.7rem;
+        line-height: 1.5;
+    }
+    .spec-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 0.8rem;
+    }
+    .spec-chip {
+        font-size: 0.8rem;
+        color: #E2E8F0;
+        background: rgba(30, 41, 59, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        padding: 0.25rem 0.65rem;
+        border-radius: 8px;
+    }
+    .spec-chip b {
+        color: #94A3B8;
+        font-weight: 600;
+    }
+    .reason-box {
+        background: rgba(99, 102, 241, 0.10);
+        border-left: 3px solid #818CF8;
+        border-radius: 0 10px 10px 0;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.9rem;
+        color: #E0E7FF;
+        line-height: 1.5;
+    }
+
+    /* Winner Banner Tab 2 */
+    .winner-banner {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.12));
+        border: 1px solid rgba(52, 211, 153, 0.42);
+        border-radius: 16px;
+        padding: 1.15rem 1.35rem;
+        margin-bottom: 1rem;
+    }
+    .winner-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #6EE7B7;
+        margin-bottom: 0.35rem;
+    }
+    .winner-reason {
+        font-size: 0.94rem;
+        color: #E2E8F0;
+        margin: 0;
+    }
+    .score-num {
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(90deg, #818CF8, #38BDF8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0.15rem 0;
+    }
+
+    /* Nút bấm và Link Button đẹp hơn */
+    .stButton > button, .stLinkButton > a {
+        border-radius: 11px !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease !important;
+    }
+    .stLinkButton > a {
+        background: rgba(30, 41, 59, 0.85) !important;
+        border: 1px solid rgba(148, 163, 184, 0.22) !important;
+        color: #F1F5F9 !important;
+    }
+    .stLinkButton > a:hover {
+        border-color: #818CF8 !important;
+        background: rgba(99, 102, 241, 0.20) !important;
+        transform: translateY(-1px);
+    }
+    .stButton > button[kind="primary"] {
+        background: linear-gradient(90deg, #6366F1, #3B82F6) !important;
+        border: none !important;
+        box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35) !important;
+    }
+    .stButton > button[kind="primary"]:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -89,6 +308,11 @@ with st.sidebar:
     st.caption("Trợ Lý Mua Sắm & So Sánh Công Nghệ")
 
     effective_api_key = os.getenv("GEMINI_API_KEY", "")
+    if not effective_api_key:
+        try:
+            effective_api_key = st.secrets.get("GEMINI_API_KEY", "")
+        except Exception:
+            effective_api_key = ""
     if effective_api_key:
         st.success("🟢 AI Sẵn Sàng (Live Gemini)")
     else:
@@ -123,8 +347,13 @@ with st.sidebar:
 
 
 # ----------------- Header -----------------
-st.markdown('<div class="main-title">SmartChoice AI Shopping Advisor</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-title">Trò chuyện hỏi đáp, tìm kiếm bất kỳ sản phẩm nào và so sánh đối đầu chi tiết</div>', unsafe_allow_html=True)
+st.markdown("""
+<div class="hero-box">
+    <div class="hero-badge">✨ MULTI-AGENT AI • GOOGLE GEMINI LIVE</div>
+    <div class="main-title">SmartChoice AI Shopping Advisor</div>
+    <div class="sub-title">Tư vấn mua sắm thông minh, gắn link tìm mua nhanh và so sánh đối đầu chi tiết theo thang điểm 100</div>
+</div>
+""", unsafe_allow_html=True)
 
 
 # ----------------- Điều Hướng Tab -----------------
@@ -255,27 +484,66 @@ if st.session_state.active_tab_index == 0:
         for p in prods:
             p_name = p.get("name", "")
             is_best = p.get("is_best_pick", False) or (best_name and str(best_name).lower() in p_name.lower())
+            card_cls = "product-card product-card-best" if is_best else "product-card"
 
-            with st.container(border=True):
-                col_c1, col_c2 = st.columns([3, 1])
-                with col_c1:
-                    if is_best:
-                        st.markdown("🌟 **ĐỀ XUẤT HÀNG ĐẦU**")
-                    brand_tag = f"`{str(p.get('brand', '')).upper()}` " if p.get('brand') else ""
-                    st.markdown(f"### {brand_tag}{p_name}")
-                with col_c2:
-                    price = p.get("price_vnd", 0)
-                    if isinstance(price, (int, float)) and price > 0:
-                        st.markdown(f"<h3 style='color:#DC2626; text-align:right; margin:0;'>{int(price):,} đ</h3>", unsafe_allow_html=True)
-                    elif price:
-                        st.markdown(f"<h3 style='color:#DC2626; text-align:right; margin:0;'>{price}</h3>", unsafe_allow_html=True)
+            price = p.get("price_vnd", 0)
+            if isinstance(price, (int, float)) and price > 0:
+                price_html = f'<div class="price-pill">{int(price):,} đ</div>'
+            elif price:
+                price_html = f'<div class="price-pill">{html.escape(str(price))}</div>'
+            else:
+                price_html = ""
 
-                specs_text = p.get('highlight_specs') or 'Chưa có thông tin'
-                st.markdown(f"⚙️ **Thông số chính:** {specs_text}")
+            best_html = '<div class="best-pill">🌟 ĐỀ XUẤT HÀNG ĐẦU</div>' if is_best else ""
+            brand_val = str(p.get("brand", "")).strip()
+            brand_html = f'<span class="brand-badge">{html.escape(brand_val.upper())}</span>' if brand_val else ""
 
-                reason_text = p.get('reason', '')
-                if reason_text:
-                    st.info(f"💡 **Lý do chọn:** {reason_text}")
+            specs_text = html.escape(str(p.get("highlight_specs") or "Chưa có thông tin"))
+            specs_dict = p.get("specifications", {})
+            chips_html = ""
+            if isinstance(specs_dict, dict) and specs_dict:
+                chips = "".join(
+                    f'<span class="spec-chip"><b>{html.escape(str(k))}:</b> {html.escape(str(v))}</span>'
+                    for k, v in list(specs_dict.items())[:6]
+                )
+                chips_html = f'<div class="spec-chips">{chips}</div>'
+
+            reason_text = p.get("reason", "")
+            reason_html = (
+                f'<div class="reason-box">💡 <b>Lý do chọn:</b> {html.escape(str(reason_text))}</div>'
+                if reason_text
+                else ""
+            )
+
+            st.markdown(
+                f"""
+                <div class="{card_cls}">
+                    {best_html}
+                    <div class="card-header">
+                        <div class="prod-title">{brand_html}{html.escape(p_name)}</div>
+                        {price_html}
+                    </div>
+                    <div class="specs-line">⚙️ <b>Thông số chính:</b> {specs_text}</div>
+                    {chips_html}
+                    {reason_html}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            # Hiển thị link tìm mua sản phẩm ngay dưới thẻ
+            links = p.get("product_links") or build_product_links(p_name)
+            if links:
+                lcol1, lcol2, lcol3, lcol4 = st.columns(4)
+                with lcol1:
+                    st.link_button("🛒 Shopee", links["shopee"], use_container_width=True)
+                with lcol2:
+                    st.link_button("🛍️ Lazada", links["lazada"], use_container_width=True)
+                with lcol3:
+                    st.link_button("📦 Tiki", links["tiki"], use_container_width=True)
+                with lcol4:
+                    st.link_button("🔍 Google Shopping", links["google_shopping"], use_container_width=True)
+            st.markdown("<div style='height:0.6rem;'></div>", unsafe_allow_html=True)
 
         st.markdown("---")
         if st.button("👉 CHUYỂN CÁC SẢN PHẨM NÀY QUA AGENT 2 ĐỂ SO SÁNH", type="primary", use_container_width=True):
@@ -379,9 +647,11 @@ else:
         for p in transferred:
             price_val = p.get('price_vnd', 0)
             price_str = f"{int(price_val):,} đ" if isinstance(price_val, (int, float)) and price_val > 0 else str(price_val)
+            p_links = p.get("product_links") or build_product_links(p.get("name", ""))
             row = {
                 "Sản phẩm": p.get("name"),
                 "Giá ước tính": price_str,
+                "Link tìm mua": p_links.get("shopee", ""),
                 "Thông số nổi bật": p.get("highlight_specs", "")
             }
             specs = p.get("specifications", {})
@@ -390,7 +660,16 @@ else:
                     row[k] = v
             table_rows.append(row)
 
-        st.dataframe(table_rows, use_container_width=True)
+        st.dataframe(
+            table_rows,
+            use_container_width=True,
+            column_config={
+                "Link tìm mua": st.column_config.LinkColumn(
+                    "Link tìm mua",
+                    display_text="🛒 Xem trên Shopee"
+                )
+            }
+        )
 
         st.markdown("---")
 
@@ -482,7 +761,15 @@ else:
             winner_name = comp_res.get("winner_name")
             winner_reason = comp_res.get("winner_reason")
             if winner_name:
-                st.success(f"👑 **SẢN PHẨM ĐÁNG MUA NHẤT: {winner_name}**\n\n**Lý do:** {winner_reason}")
+                st.markdown(
+                    f"""
+                    <div class="winner-banner">
+                        <div class="winner-title">👑 SẢN PHẨM ĐÁNG MUA NHẤT: {html.escape(str(winner_name))}</div>
+                        <p class="winner-reason"><b>Lý do:</b> {html.escape(str(winner_reason or ''))}</p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
             items = comp_res.get("rankings") or comp_res.get("comparison_items", [])
             if items:
@@ -493,7 +780,7 @@ else:
                         overall_sc = safe_parse_score(raw_sc)
                         with st.container(border=True):
                             st.markdown(f"**{it.get('name')}**")
-                            st.markdown(f"<h2 style='color:#2563EB; margin:0;'>{overall_sc} / 100</h2>", unsafe_allow_html=True)
+                            st.markdown(f'<div class="score-num">{overall_sc} / 100</div>', unsafe_allow_html=True)
                             st.caption("Điểm phù hợp")
 
                             scores_dict = it.get("criteria_scores", {})
@@ -509,4 +796,9 @@ else:
                             st.markdown("**Nhược điểm:**")
                             for con in it.get("cons", []):
                                 st.markdown(f"⚠️ {con}")
+
+                            it_links = build_product_links(it.get("name", ""))
+                            if it_links:
+                                st.link_button("🛒 Tìm mua trên Shopee", it_links["shopee"], use_container_width=True)
+                                st.link_button("🔍 Xem giá trên Google", it_links["google_shopping"], use_container_width=True)
 

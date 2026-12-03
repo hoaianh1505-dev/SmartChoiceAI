@@ -10,6 +10,7 @@ import json
 import os
 import re
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote_plus
 from google import genai
 from google.genai import types
 
@@ -52,6 +53,20 @@ Bạn PHẢI trả về duy nhất chuỗi JSON hợp lệ theo cấu trúc sau:
   "best_pick_reason": "Lý do ngắn gọn vì sao là lựa chọn số 1"
 }
 """
+
+
+def build_product_links(product_name: str) -> Dict[str, str]:
+    """Tạo bộ link tìm kiếm & mua sản phẩm trực tiếp trên các sàn TMĐT và Google Shopping."""
+    clean_name = (product_name or "").strip()
+    if not clean_name:
+        return {}
+    query = quote_plus(clean_name)
+    return {
+        "shopee": f"https://shopee.vn/search?keyword={query}",
+        "lazada": f"https://www.lazada.vn/catalog/?q={query}",
+        "tiki": f"https://tiki.vn/search?q={query}",
+        "google_shopping": f"https://www.google.com/search?tbm=shop&q={query}",
+    }
 
 
 def extract_json_from_text(text: str) -> Optional[Dict[str, Any]]:
@@ -97,7 +112,10 @@ def run_finder_agent(
         return {"success": False, "error": error_msg, "data": None}
 
     try:
-        client = genai.Client(api_key=effective_api_key)
+        client = genai.Client(
+            api_key=effective_api_key,
+            http_options=types.HttpOptions(api_version="v1beta"),
+        )
     except Exception as e:
         return {"success": False, "error": f"Lỗi khởi tạo Gemini Client: {str(e)}", "data": None}
 
@@ -160,6 +178,7 @@ Hãy trả lời ngắn gọn, đúng trọng tâm và trả về JSON theo đú
             for idx, r in enumerate(recs):
                 if not r.get("product_id"):
                     r["product_id"] = f"prod_{idx+1}"
+                r["product_links"] = build_product_links(r.get("name", ""))
 
             log_agent_event(
                 agent_name="Agent 1 – Product Finder",
@@ -205,7 +224,8 @@ Hãy trả lời ngắn gọn, đúng trọng tâm và trả về JSON theo đú
                     "Độ bền": "Cao, bảo hành 12 tháng"
                 },
                 "reason": "Phù hợp chính xác với tầm giá và mục đích sử dụng bạn vừa tìm.",
-                "is_best_pick": True
+                "is_best_pick": True,
+                "product_links": build_product_links(user_query)
             },
             {
                 "product_id": "fb_2",
@@ -219,7 +239,8 @@ Hãy trả lời ngắn gọn, đúng trọng tâm và trả về JSON theo đú
                     "Độ bền": "Rất cao"
                 },
                 "reason": "Lựa chọn cao cấp hơn nếu bạn muốn trải nghiệm sử dụng tốt nhất.",
-                "is_best_pick": False
+                "is_best_pick": False,
+                "product_links": build_product_links(user_query)
             }
         ],
         "best_pick_name": f"Lựa chọn tối ưu cho: {user_query[:35]}",

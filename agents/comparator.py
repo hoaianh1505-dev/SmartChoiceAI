@@ -85,7 +85,10 @@ def run_comparator_agent(
         return {"success": False, "error": error_msg, "data": None}
 
     try:
-        client = genai.Client(api_key=effective_api_key)
+        client = genai.Client(
+            api_key=effective_api_key,
+            http_options=types.HttpOptions(api_version="v1beta"),
+        )
     except Exception as e:
         return {"success": False, "error": f"Lỗi khởi tạo Gemini Client: {str(e)}", "data": None}
 
@@ -140,7 +143,7 @@ Hãy phân tích ngắn gọn, súc tích, đúng trọng tâm và trả về JS
                 )
                 raw_response_text = response.text or ""
                 parsed_json = extract_json_from_text(raw_response_text)
-                if parsed_json and isinstance(parsed_json, dict) and parsed_json.get("rankings"):
+                if parsed_json and isinstance(parsed_json, dict) and (parsed_json.get("rankings") or parsed_json.get("comparison_items")):
                     break
             except Exception as e:
                 err_str = str(e)
@@ -151,7 +154,7 @@ Hãy phân tích ngắn gọn, súc tích, đúng trọng tâm và trả về JS
                 else:
                     break
 
-        if parsed_json and isinstance(parsed_json, dict) and parsed_json.get("rankings"):
+        if parsed_json and isinstance(parsed_json, dict) and (parsed_json.get("rankings") or parsed_json.get("comparison_items")):
             log_agent_event(
                 agent_name="Agent 2 – Product Comparator",
                 task=f"So sánh kỹ thuật (Lần {attempt + 1})",
